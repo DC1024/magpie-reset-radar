@@ -121,6 +121,7 @@ QQ 邮箱用 `smtp.qq.com:465`（隐式 TLS），授权码在邮箱设置里单�
 2. **保存配置会触发插件重载**：写 `plugins.json` 后 magpie 重新导入中间件，旧实例的定时器还在跑。运行时状态因此挂在 `globalThis`（`Symbol.for` 单例），保证只有一套定时器和一份配置。
 3. **重载会把空配置喂给旧刷新**：每份配置对应一个 `version` 代际，异步刷新回来时版本不一致就丢弃结果，避免「未配置」覆盖掉有效快照。
 4. **测试邮件不能只靠内存标记**：重载会丢掉 `notifyPingAt` 的内存记录，改为在状态文件里认领（`claimTestPing`），首次加载也会服务一次未认领的请求。
+5. **收件地址不进日志**：发信成功、测试发信、`--status` 三处输出都过 `maskRecipients()`，只留首字符与域名（`a***@qq.com`）。日志经常被贴到 issue 或容器输出里，完整地址没必要跟着走。
 
 ## 开发
 
@@ -141,4 +142,12 @@ node index.mjs
 
 ## License
 
-未指定。如需开源授权，建议补一份 MIT。
+[MIT](./LICENSE) © 2026 DC1024
+
+供应商图标各有出处，署名与许可保留在每个 SVG 的首行注释里：
+
+| 文件 | 出处 | 许可 |
+| --- | --- | --- |
+| `page/codex.svg` | Lobe Icons | MIT |
+| `page/claude.svg` | Simple Icons | CC0-1.0 |
+| `page/antigravity.svg` | Google Antigravity press assets | 仅作供应商标识，商标归 Google 所有 |

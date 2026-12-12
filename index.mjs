@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { providers, readSubject } from "./radar.mjs";
 import { readQuotas } from "./quotas.mjs";
-import { claimTestPing, notifyChanges, sendTestMail } from "./notify.mjs";
+import { claimTestPing, maskRecipients, notifyChanges, sendTestMail } from "./notify.mjs";
 
 const snapshot = fileURLToPath(new URL("./page/data.js", import.meta.url));
 const quotaSnapshot = fileURLToPath(new URL("./page/quotas-data.js", import.meta.url));
@@ -153,7 +153,8 @@ async function applyOptions(options) {
   // still serves an unclaimed press, which is what a restart mid-request needs.
   if (await claimTestPing(state.options.notifyPingAt)) {
     const result = await sendTestMail({ override: notifyOverride() });
-    console.log("[reset-radar] notify: 测试邮件", result.ok ? `已发往 ${result.to.join("、")}` : `失败：${result.problem}`);
+    const outcome = result.ok ? `已发往 ${maskRecipients(result.to).join("、")}` : `失败：${result.problem}`;
+    console.log("[reset-radar] notify: 测试邮件", outcome);
     await refreshNow();
     return;
   }

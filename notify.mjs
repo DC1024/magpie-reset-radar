@@ -80,6 +80,18 @@ export function recipients(value) {
   return result;
 }
 
+// Logs are the one place an address outlives the config: they get pasted into
+// issues and container output, where a full recipient list is more than anyone
+// needs to debug a delivery. The domain stays — a typo there is the usual cause
+// — and the local part keeps only its first character.
+export function maskAddress(value) {
+  const [local, domain] = String(value ?? "").split("@");
+  if (!domain) return "***";
+  return `${local.slice(0, 1)}${local.length > 1 ? "***" : "*"}@${domain}`;
+}
+
+export const maskRecipients = list => (Array.isArray(list) ? list : []).map(maskAddress);
+
 // `override` is what the page saved into the plugin options store: the server
 // account, the recipients and the two event switches. Field by field it wins
 // over notify.json, so a panel that only changed one field leaves the rest of
@@ -531,7 +543,7 @@ export async function sendTestMail({ override = null } = {}) {
     state.lastTestAt = when;
     state.lastTestError = null;
     await writeJson(statePath, state).catch(() => {});
-    console.log("[reset-radar] notify: test mail →", config.to.join(", "));
+    console.log("[reset-radar] notify: test mail →", maskRecipients(config.to).join(", "));
     return { ok: true, at: when, to: config.to };
   } catch (error) {
     state.lastTestAt = when;
@@ -581,12 +593,15 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const read = path => readFile(path, "utf8").catch(() => null);
 
   if (argument === "--status") {
-    console.log(JSON.stringify(await notifyStatus(), null, 2));
+    // Masked here rather than in notifyStatus(): the API stays faithful for
+    // callers, while the copy people paste into a chat leaves addresses behind.
+    const status = await notifyStatus();
+    console.log(JSON.stringify({ ...status, recipients: maskRecipients(status.recipients) }, null, 2));
   } else if (argument === "--example") {
     console.log(await read(examplePath) ?? "(no example)");
   } else if (argument === "--test") {
     const result = await sendTestMail();
-    if (result.ok) console.log("已发送测试邮件 →", result.to.join(", "));
+    if (result.ok) console.log("已发送测试邮件 →", maskRecipients(result.to).join(", "));
     else {
       console.error("配置不完整或发送失败：", result.problem);
       process.exitCode = 2;
