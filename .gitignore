@@ -1,0 +1,13 @@
+node_modules/
+
+# 运行时快照：由插件自己写入，不进版本库
+page/data.js
+page/quotas-data.js
+
+# 本地发信配置与投递状态：含 SMTP 授权码，绝不入库
+notify.json
+notify-state.json
+
+*.log
+.DS_Store
+Thumbs.db

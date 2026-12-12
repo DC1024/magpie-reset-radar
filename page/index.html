@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>重置雷达</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="_magpie/bridge.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="radar-page">
+  <main>
+    <header class="page-header">
+      <div>
+        <h1>重置雷达</h1>
+        <p class="muted">账号剩余额度与公开重置记录 · 北京时间</p>
+      </div>
+      <div class="header-actions">
+        <button id="mail" type="button" aria-expanded="false" aria-controls="mail-panel">邮件设置</button>
+        <button id="refresh" type="button">刷新页面数据</button>
+      </div>
+    </header>
+    <section id="mail-panel" class="mail-panel" hidden aria-label="邮件通知设置">
+      <form id="mail-form" novalidate>
+        <div class="mail-head">
+          <h2>邮件通知</h2>
+          <p id="mail-smtp" class="detail">正在读取发信配置…</p>
+        </div>
+        <div class="mail-body">
+          <div class="mail-field">
+            <label for="mail-to">收件地址</label>
+            <input id="mail-to" name="mail-to" type="text" inputmode="email" autocomplete="off" spellcheck="false"
+                   placeholder="you@qq.com，多个用逗号或空格分开">
+            <p class="detail">最多 5 个。</p>
+          </div>
+          <fieldset class="mail-events">
+            <legend>发信时机</legend>
+            <label><input id="mail-preview" type="checkbox"> 新的重置预告</label>
+            <label><input id="mail-reset" type="checkbox"> 重置完成记录</label>
+          </fieldset>
+          <div class="mail-smtp">
+            <p class="mail-smtp-title">发信服务器
+              <span class="detail">QQ 邮箱用 465；授权码在邮箱设置里生成，不是登录密码</span>
+            </p>
+            <div class="mail-smtp-grid">
+              <div class="mail-field">
+                <label for="smtp-host">SMTP 服务器</label>
+                <input id="smtp-host" name="smtp-host" type="text" autocomplete="off" spellcheck="false"
+                       placeholder="smtp.qq.com">
+              </div>
+              <div class="mail-field">
+                <label for="smtp-port">端口</label>
+                <input id="smtp-port" name="smtp-port" type="text" inputmode="numeric" autocomplete="off"
+                       spellcheck="false" placeholder="465">
+              </div>
+              <div class="mail-field">
+                <label for="smtp-user">发信账号</label>
+                <input id="smtp-user" name="smtp-user" type="text" inputmode="email" autocomplete="off"
+                       spellcheck="false" placeholder="you@qq.com">
+              </div>
+              <div class="mail-field">
+                <label for="smtp-pass">授权码</label>
+                <input id="smtp-pass" name="smtp-pass" type="password" autocomplete="new-password"
+                       spellcheck="false" placeholder="邮箱授权码">
+              </div>
+              <div class="mail-field mail-wide">
+                <label for="smtp-from">发件人显示</label>
+                <input id="smtp-from" name="smtp-from" type="text" autocomplete="off" spellcheck="false"
+                       placeholder="重置雷达 &lt;you@qq.com&gt;">
+              </div>
+            </div>
+            <p class="detail">凭据存在 magpie 的 plugins.json（权限 600）；页面不回显已保存的授权码，留空表示不改动。</p>
+          </div>
+        </div>
+        <div class="mail-actions">
+          <button id="mail-save" type="button">保存</button>
+          <button id="mail-test" type="button">保存并发送测试邮件</button>
+        </div>
+        <p id="mail-status" class="detail mail-status" role="status"></p>
+      </form>
+    </section>
+    <p id="status" class="status muted" role="status">正在读取数据…</p>
+    <p id="notify" class="status muted" hidden></p>
+    <div id="visibility"></div>
+    <div id="providers"></div>
+    <footer>
+      <p class="muted">来源 <a href="https://radarultra.com/zh-hans">Radar Ultra</a> · <a href="https://data.radarultra.com/open/codex-resets/feed/zh-hans.atom">Codex Atom 订阅</a></p>
+    </footer>
+  </main>
+</body>
+</html>

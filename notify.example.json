@@ -1,0 +1,18 @@
+{
+  "enabled": true,
+  "smtp": {
+    "host": "smtp.qq.com",
+    "port": 465,
+    "secure": true,
+    "user": "you@qq.com",
+    "pass": "邮箱授权码，不是登录密码",
+    "from": "重置雷达 <you@qq.com>"
+  },
+  "to": ["you@qq.com"],
+  "events": {
+    "preview": true,
+    "reset": true
+  },
+  "subjectPrefix": "[重置雷达]",
+  "timeoutMs": 20000
+}
