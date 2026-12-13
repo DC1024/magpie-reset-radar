@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Syntax, JSON & Module Smoke Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Check JS/MJS syntax and JSON validity
+        run: |
+          for f in index.mjs notify.mjs quotas.mjs radar.mjs page/app.js; do
+            node --check "$f"
+          done
+          node -e "for (const f of ['package.json', 'notify.example.json']) JSON.parse(require('node:fs').readFileSync(f, 'utf8'));"
+      - name: Module contract & pure function smoke tests
+        run: |
+          node --input-type=module -e '
+          import assert from "node:assert/strict";
+          import plugin from "./index.mjs";
+          import { providers, summarize } from "./radar.mjs";
+          import { summarizeQuotas } from "./quotas.mjs";
+          import { maskRecipients } from "./notify.mjs";
+
+          assert.equal(plugin.id, "magpie-reset-radar");
+          assert.equal(typeof plugin.server, "function");
+          assert.deepEqual(providers, ["codex", "claude", "antigravity"]);
+
+          const summary = summarize("codex", {
+            contractVersion: 1,
+            subjectId: "codex",
+            generatedAt: "2026-12-12T00:00:00Z",
+            pendingResetActions: [],
+            actions: [],
+            statistics: { records: [] }
+          });
+          assert.equal(summary.generatedAt, "2026-12-12T00:00:00Z");
+          assert.deepEqual(summary.history, []);
+          assert.throws(() => summarize("codex", { contractVersion: 2 }));
+
+          const quotas = summarizeQuotas({
+            "codex/alice": {
+              quota: { provider: "codex", asOf: "2026-12-12T00:00:00Z", windows: [{ name: "5h", used: 25 }] }
+            }
+          });
+          assert.equal(quotas.codex.length, 1);
+          assert.equal(quotas.codex[0].windows[0].remainingPercent, 75);
+
+          const masked = maskRecipients(["alice@example.com"]);
+          assert.equal(masked.length, 1);
+          assert.notEqual(masked[0], "alice@example.com");
+          console.log("magpie-reset-radar smoke checks passed");
+          '
