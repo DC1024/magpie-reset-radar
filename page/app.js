@@ -1,5 +1,6 @@
 const names = { codex: "Codex", claude: "Claude", antigravity: "Antigravity" };
 const effects = { hard_reset: "硬重置", banked_reset: "重置卡", unknown: "类型未标明" };
+const brands = new Set(["codex", "claude", "antigravity"]);
 const formatter = new Intl.DateTimeFormat("zh-CN", {
   timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
   hour: "2-digit", minute: "2-digit", hourCycle: "h23"
@@ -702,7 +703,9 @@ function quotaRow(window, now, cached, snapshotAt, provider) {
     bar.setAttribute("aria-label", `${name}${cached ? "上次读数" : "剩余额度"}`);
     bar.setAttribute("aria-valuetext", value);
     bar.style.setProperty("--quota-pct", String(percent));
-    if (provider === "antigravity") bar.dataset.brand = "antigravity";
+    // Brand colours live in CSS under [data-brand]; only the three shipped
+    // providers have one, anything else keeps the neutral meter colour.
+    if (brands.has(provider)) bar.dataset.brand = provider;
     if (cached) bar.classList.add("quota-bar-stale");
     else if (percent <= 20) bar.classList.add("quota-bar-low");
     bar.append(node("span", null, "quota-fill"));

@@ -12,6 +12,8 @@
   --notice-bg: #fff2df;
   --notice-line: #efd7b3;
   --meter: #27805e;
+  --claude-fill: #c9603f;
+  --codex-fill: linear-gradient(90deg, #7360e0 0%, #5e74e0 50%, #3941ff 100%);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -27,6 +29,8 @@
   --notice-bg: #34291e;
   --notice-line: #55412c;
   --meter: #78c7a5;
+  --claude-fill: #d97757;
+  --codex-fill: linear-gradient(90deg, #b1a7ff 0%, #7a9dff 50%, #7381ff 100%);
 }
 * { box-sizing: border-box; }
 ::selection { color: var(--ink); background: color-mix(in srgb, var(--accent) 24%, var(--card)); }
@@ -215,13 +219,18 @@ footer { margin-top: 14px; font-size: 12px; }
   clip-path: inset(0 calc(100% - var(--quota-pct, 0) * 1%) 0 0);
 }
 .quota-bar-low .quota-fill { background: var(--notice); }
-/* Antigravity's bar wears the four colours of its own mark. The ramp is laid
-   across the whole track and clipped at the fill, so a half-empty window keeps
-   the first half of the spectrum instead of squashing all four into a stub.
-   Low and stale readings keep their own colour: a nearly empty window still has
-   to shout, and a cached reading must not pretend to be live. */
-.quota-bar[data-brand="antigravity"]:not(.quota-bar-low, .quota-bar-stale) .quota-fill {
-  background: linear-gradient(90deg, #3186ff 0%, #00b95c 30%, #fbbc04 63%, #fc413d 100%);
+/* Each provider's bar wears its own mark: Claude one clay, Codex its three-stop
+   gradient, Antigravity the four colours of its logo. The values differ per
+   theme because the raw brand colours miss 3:1 on one track or the other —
+   #B1A7FF is nearly white on the light track, #3941FF nearly black on the dark
+   one — so light borrows a deeper cut and dark keeps the original. Low and stale
+   readings keep their own colour: an almost empty window still has to shout,
+   and a cached reading must not pretend to be live. */
+.quota-bar[data-brand]:not(.quota-bar-low, .quota-bar-stale) .quota-fill { background: var(--brand-fill, var(--meter)); }
+.quota-bar[data-brand="claude"] { --brand-fill: var(--claude-fill); }
+.quota-bar[data-brand="codex"] { --brand-fill: var(--codex-fill); }
+.quota-bar[data-brand="antigravity"] {
+  --brand-fill: linear-gradient(90deg, #3186ff 0%, #00b95c 30%, #fbbc04 63%, #fc413d 100%);
 }
 .quota-bar-stale .quota-fill { background: var(--muted); }
 .usage-resets { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
