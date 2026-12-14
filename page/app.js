@@ -457,6 +457,7 @@ function previewCountdown(timing, now) {
 function refreshCountdowns() {
   const now = Date.now();
   for (const element of container.querySelectorAll(".reset-countdown")) updateCountdown(element, now);
+  for (const element of container.querySelectorAll(".quota-countdown")) updateQuotaCountdown(element, now);
 }
 
 function detail(text, url) {
@@ -635,10 +636,47 @@ function windowName(name) {
   return name.replace(/\b5 hours\b/g, "5 小时").replace(/\b7 days\b/g, "7 天");
 }
 
-function quotaRow(window, now, cached) {
+// Minutes are all a five-hour window needs; seconds only earn their space in
+// the last hour, when "how long left" turns into "can I finish this".
+function quotaRemaining(milliseconds) {
+  const total = Math.max(0, Math.ceil(milliseconds / 1000));
+  const days = Math.floor(total / 86_400);
+  const hours = Math.floor(total / 3600) % 24;
+  const minutes = Math.floor(total / 60) % 60;
+  const seconds = total % 60;
+  if (days) return hours ? `${days} 天 ${hours} 小时` : `${days} 天`;
+  if (total >= 3600) return minutes ? `${hours} 小时 ${minutes} 分` : `${hours} 小时`;
+  if (total >= 60) return `${minutes} 分 ${String(seconds).padStart(2, "0")} 秒`;
+  return `${seconds} 秒`;
+}
+
+function updateQuotaCountdown(element, now) {
+  const left = Number(element.dataset.left) - (now - Number(element.dataset.loaded));
+  const due = !(left > 0);
+  const text = due ? "已到刷新时间，等待新读数" : `还剩 ${quotaRemaining(left)}`;
+  if (element.textContent !== text) element.textContent = text;
+  element.classList.toggle("is-due", due);
+  element.classList.toggle("is-soon", !due && left <= 30 * 60_000);
+}
+
+function quotaCountdown(left, now) {
+  const line = node("span", null, "quota-countdown");
+  line.dataset.left = String(Math.round(left));
+  line.dataset.loaded = String(now);
+  updateQuotaCountdown(line, now);
+  return line;
+}
+
+function quotaRow(window, now, cached, snapshotAt) {
   const listItem = node("li");
   const row = node("div", null, "usage-window");
-  const expired = window.resetsAt && Date.parse(window.resetsAt) <= now;
+  const resetAt = window.resetsAt ? Date.parse(window.resetsAt) : NaN;
+  const expired = Number.isFinite(resetAt) && resetAt <= now;
+  // Both ends of this subtraction are timestamps from the machine that wrote
+  // the snapshot, so the countdown inherits that machine's clock instead of
+  // this browser's — a reader whose clock is minutes off still sees the window
+  // close when the provider says it does.
+  const left = Number.isFinite(resetAt) ? resetAt - (Number.isFinite(snapshotAt) ? snapshotAt : now) : NaN;
   const unit = window.unit ? ` ${window.unit}` : "";
   let value = "额度未知";
   if (expired) value = "待更新";
@@ -662,13 +700,18 @@ function quotaRow(window, now, cached) {
   const reset = window.resetsAt && (expired ? `刷新时间已过 · ${format(window.resetsAt)}` :
     `${cached ? "原定刷新" : "窗口刷新"} ${format(window.resetsAt)}`);
   if ((window.held && !expired) || reset) {
-    listItem.append(node("p", [window.held && !expired && "受其他窗口限制", reset].filter(Boolean).join(" · "), "detail"));
+    const line = node("p", [window.held && !expired && "受其他窗口限制", reset].filter(Boolean).join(" · "), "detail");
+    // A cached reading only knows when the window was *meant* to reset, so a
+    // countdown drawn from it would be a guess wearing a clock's clothes.
+    if (!cached && !expired && left > 0) line.append(" · ", quotaCountdown(left, now));
+    listItem.append(line);
   }
   return listItem;
 }
 
 function usageQuota(data, id, now) {
   const accounts = data?.accounts?.[id];
+  const snapshotAt = Date.parse(data?.checkedAt);
   const block = section("剩余额度");
   if (!accounts?.length) {
     const message = !data || data.state === "unavailable" ? "暂时无法读取额度快照" :
@@ -688,7 +731,7 @@ function usageQuota(data, id, now) {
     item.append(heading);
     if (account.windows.length) {
       const list = node("ul", null, "usage-windows");
-      list.append(...account.windows.map(window => quotaRow(window, now, cached)));
+      list.append(...account.windows.map(window => quotaRow(window, now, cached, snapshotAt)));
       item.append(list);
     } else {
       item.append(node("p", "暂无可显示的额度窗口", "detail"));
