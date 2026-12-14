@@ -196,7 +196,7 @@ footer { margin-top: 14px; font-size: 12px; }
 .usage-window { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 1px 8px; }
 .usage-window strong { font-size: 15px; font-variant-numeric: tabular-nums; }
 .previous-reading .usage-window strong { color: var(--muted); }
-.quota-countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quota-countdown { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quota-countdown.is-soon { color: var(--notice); font-weight: 650; }
 .quota-countdown.is-due { color: var(--muted); }
 .quota-meter {

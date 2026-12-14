@@ -702,8 +702,10 @@ function quotaRow(window, now, cached, snapshotAt) {
   if ((window.held && !expired) || reset) {
     const line = node("p", [window.held && !expired && "受其他窗口限制", reset].filter(Boolean).join(" · "), "detail");
     // A cached reading only knows when the window was *meant* to reset, so a
-    // countdown drawn from it would be a guess wearing a clock's clothes.
-    if (!cached && !expired && left > 0) line.append(" · ", quotaCountdown(left, now));
+    // countdown drawn from it would be a guess wearing a clock's clothes. It
+    // starts its own line: the quota column is narrow enough that inlining it
+    // left a separator dangling at the end of the row.
+    if (!cached && !expired && left > 0) line.append(quotaCountdown(left, now));
     listItem.append(line);
   }
   return listItem;
