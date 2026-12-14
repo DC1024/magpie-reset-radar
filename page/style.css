@@ -199,22 +199,31 @@ footer { margin-top: 14px; font-size: 12px; }
 .quota-countdown { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .quota-countdown.is-soon { color: var(--notice); font-weight: 650; }
 .quota-countdown.is-due { color: var(--muted); }
-.quota-meter {
-  display: block;
-  width: 100%;
+.quota-bar {
+  position: relative;
   height: 5px;
   margin: 3px 0 0;
-  border: 0;
   border-radius: 999px;
-  appearance: none;
   background: var(--track);
-  --fill: var(--meter);
+  overflow: hidden;
 }
-.quota-meter-low { --fill: var(--notice); }
-.previous-reading .quota-meter { --fill: var(--muted); }
-.quota-meter::-webkit-meter-bar { border: 0; border-radius: inherit; background: var(--track); }
-.quota-meter::-webkit-meter-optimum-value { border-radius: inherit; background: var(--fill); }
-.quota-meter::-moz-meter-bar { border-radius: inherit; background: var(--fill); }
+.quota-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--meter);
+  clip-path: inset(0 calc(100% - var(--quota-pct, 0) * 1%) 0 0);
+}
+.quota-bar-low .quota-fill { background: var(--notice); }
+/* Antigravity's bar wears the four colours of its own mark. The ramp is laid
+   across the whole track and clipped at the fill, so a half-empty window keeps
+   the first half of the spectrum instead of squashing all four into a stub.
+   Low and stale readings keep their own colour: a nearly empty window still has
+   to shout, and a cached reading must not pretend to be live. */
+.quota-bar[data-brand="antigravity"]:not(.quota-bar-low, .quota-bar-stale) .quota-fill {
+  background: linear-gradient(90deg, #3186ff 0%, #00b95c 30%, #fbbc04 63%, #fc413d 100%);
+}
+.quota-bar-stale .quota-fill { background: var(--muted); }
 .usage-resets { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 .usage-resets section + section { margin-top: 9px; }
 .usage-upcoming h3 { color: var(--notice); }

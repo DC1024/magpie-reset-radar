@@ -667,7 +667,7 @@ function quotaCountdown(left, now) {
   return line;
 }
 
-function quotaRow(window, now, cached, snapshotAt) {
+function quotaRow(window, now, cached, snapshotAt, provider) {
   const listItem = node("li");
   const row = node("div", null, "usage-window");
   const resetAt = window.resetsAt ? Date.parse(window.resetsAt) : NaN;
@@ -689,13 +689,24 @@ function quotaRow(window, now, cached, snapshotAt) {
   listItem.append(row);
   if (expired || cached) listItem.classList.add("previous-reading");
   if (!expired && Number.isFinite(window.remainingPercent)) {
-    const meter = node("meter", null, "quota-meter");
-    meter.max = 100;
-    meter.value = window.remainingPercent;
-    meter.setAttribute("aria-label", `${name}${cached ? "上次读数" : "剩余额度"}`);
-    meter.setAttribute("aria-valuetext", value);
-    if (!cached && window.remainingPercent <= 20) meter.classList.add("quota-meter-low");
-    listItem.append(meter);
+    // A <meter> paints its own internals and Chromium ignores background-image
+    // on ::-webkit-meter-optimum-value, so a gradient was impossible there. The
+    // bar is a plain box instead: the fill keeps the full ramp and is clipped
+    // at the percentage, which keeps the colours in place as the window drains.
+    const percent = Math.max(0, Math.min(100, window.remainingPercent));
+    const bar = node("div", null, "quota-bar");
+    bar.setAttribute("role", "meter");
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    bar.setAttribute("aria-valuenow", String(percent));
+    bar.setAttribute("aria-label", `${name}${cached ? "上次读数" : "剩余额度"}`);
+    bar.setAttribute("aria-valuetext", value);
+    bar.style.setProperty("--quota-pct", String(percent));
+    if (provider === "antigravity") bar.dataset.brand = "antigravity";
+    if (cached) bar.classList.add("quota-bar-stale");
+    else if (percent <= 20) bar.classList.add("quota-bar-low");
+    bar.append(node("span", null, "quota-fill"));
+    listItem.append(bar);
   }
   const reset = window.resetsAt && (expired ? `刷新时间已过 · ${format(window.resetsAt)}` :
     `${cached ? "原定刷新" : "窗口刷新"} ${format(window.resetsAt)}`);
@@ -733,7 +744,7 @@ function usageQuota(data, id, now) {
     item.append(heading);
     if (account.windows.length) {
       const list = node("ul", null, "usage-windows");
-      list.append(...account.windows.map(window => quotaRow(window, now, cached, snapshotAt)));
+      list.append(...account.windows.map(window => quotaRow(window, now, cached, snapshotAt, id)));
       item.append(list);
     } else {
       item.append(node("p", "暂无可显示的额度窗口", "detail"));
