@@ -102,6 +102,27 @@ function link(label, url) {
   return element;
 }
 
+// Press feedback: one delegated pointerdown throws a ripple from the exact point
+// pressed inside any button or pill. The node deletes itself when the animation
+// ends, and readers who asked for reduced motion get no ripples at all.
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+document.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || reducedMotion.matches) return;
+  const target = event.target instanceof Element ? event.target.closest("button, .pill") : null;
+  if (!target || target.disabled) return;
+  const box = target.getBoundingClientRect();
+  const x = event.clientX - box.left;
+  const y = event.clientY - box.top;
+  const reach = Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = ripple.style.height = `${reach * 2}px`;
+  ripple.style.left = `${x}px`;
+  ripple.style.top = `${y}px`;
+  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  target.append(ripple);
+});
+
 function format(date) {
   return formatter.format(new Date(date));
 }

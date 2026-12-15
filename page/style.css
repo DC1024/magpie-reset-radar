@@ -60,6 +60,27 @@ button {
 button:hover:not(:disabled) { background: var(--inset); }
 button:active:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .65; cursor: progress; }
+/* Press feedback (scheme C): the control shrinks a touch while a soft ripple
+   spreads from the exact point pressed. An open panel holds an accent border and
+   a light accent wash so "opened" stays readable after the ripple is gone. */
+button, .pill {
+  position: relative;
+  overflow: hidden;
+  transition: transform .12s ease, background-color .12s ease, border-color .12s ease;
+}
+button:active:not(:disabled), .pill:active { transform: scale(.96); }
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 42%, transparent) 0 52%, transparent 58%);
+  animation: ripple-out .45s ease-out forwards;
+}
+@keyframes ripple-out {
+  from { opacity: .8; transform: translate(-50%, -50%) scale(.25); }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
 /* Header actions and the footer's source links share one pill — same box, same
    blue label — so every control on the page reads as one family. */
 .pill {
@@ -77,6 +98,16 @@ button:disabled { opacity: .65; cursor: progress; }
   cursor: pointer;
 }
 .pill:hover { background: var(--inset); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+/* A toggle whose panel is open keeps the accent outline and a light wash — even
+   while the pointer is still resting on it, where the button:hover rule would
+   otherwise paint the plain grey inset. */
+.pill[aria-expanded="true"],
+.pill[aria-expanded="true"]:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--card)); }
+@media (prefers-reduced-motion: reduce) {
+  button, .pill { transition: none; }
+  button:active:not(:disabled), .pill:active { transform: none; }
+  .ripple { display: none; }
+}
 .status { margin: 16px 0 12px; font-size: 12px; }
 .visibility { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .visibility-title { color: var(--muted); font-size: 12px; font-weight: 650; }

@@ -1,6 +1,6 @@
 {
   "name": "magpie-reset-radar",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "description": "Codex、Claude 和 Antigravity 的账号额度、公开重置动态与邮件通知",
   "type": "module",
