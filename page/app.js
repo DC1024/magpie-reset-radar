@@ -134,6 +134,8 @@ function renderNotify(notify) {
 // its next pass without anyone touching a file.
 const mailToggle = document.querySelector("#mail");
 const mailPanel = document.querySelector("#mail-panel");
+const displayToggle = document.querySelector("#display");
+const displayPanel = document.querySelector("#display-panel");
 const mailForm = document.querySelector("#mail-form");
 const mailInput = document.querySelector("#mail-to");
 const mailPreview = document.querySelector("#mail-preview");
@@ -282,8 +284,26 @@ function setMailOpen(open) {
   mailPanel.hidden = !open;
   mailToggle.setAttribute("aria-expanded", String(open));
   if (!open) return;
+  // Both panels open in the same slot above the status line; letting them
+  // stack would push the cards two panels down the page.
+  if (displayPanel && displayToggle) {
+    displayPanel.hidden = true;
+    displayToggle.setAttribute("aria-expanded", "false");
+  }
   fillMailForm();
   mailInput?.focus({ preventScroll: true });
+}
+
+function setDisplayOpen(open) {
+  if (!displayPanel || !displayToggle) return;
+  displayPanel.hidden = !open;
+  displayToggle.setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  if (mailPanel && mailToggle) {
+    mailPanel.hidden = true;
+    mailToggle.setAttribute("aria-expanded", "false");
+  }
+  document.getElementById("visibility-codex")?.focus({ preventScroll: true });
 }
 
 async function submitMail({ test }) {
@@ -512,26 +532,35 @@ function section(title, ...content) {
 const visibilitySlot = document.querySelector("#visibility");
 let reportHeight = () => {};
 // Both surfaces show the same three switches, so a provider hidden on the page
-// is hidden in the overview panel too.
+// is hidden in the overview panel too. On the page they live inside the 显示设置
+// panel and borrow the mail panel's fieldset look; the overview slot has no
+// room for a panel, so it keeps its one-line row.
 function renderVisibility() {
   if (!visibilitySlot) return;
-  const title = node("span", "显示", "visibility-title");
-  title.id = "visibility-title";
-  const group = node("div", null, "visibility");
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-labelledby", title.id);
-  group.append(title);
+  const focused = document.activeElement?.id?.startsWith("visibility-") ? document.activeElement.id : null;
+  const inPanel = Boolean(visibilitySlot.closest(".panel"));
+  const group = node(inPanel ? "fieldset" : "div", null, inPanel ? "mail-events" : "visibility");
+  if (inPanel) {
+    group.append(node("legend", "显示的供应商"));
+  } else {
+    const title = node("span", "显示", "visibility-title");
+    title.id = "visibility-title";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-labelledby", title.id);
+    group.append(title);
+  }
   for (const [id, name] of providerNames) {
     const input = node("input");
     input.type = "checkbox";
     input.id = `visibility-${id}`;
     input.checked = shown(id);
     input.addEventListener("change", () => toggleProvider(id, input.checked));
-    const item = node("label", null, "visibility-item");
+    const item = node("label", null, inPanel ? null : "visibility-item");
     item.append(input, node("span", name));
     group.append(item);
   }
   visibilitySlot.replaceChildren(group);
+  if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
 }
 
 function toggleProvider(id, show) {
@@ -578,10 +607,12 @@ function renderRadar(data, quotas, now) {
     const panel = node("section", null, "provider");
     panel.id = id;
     const header = node("header", null, "provider-header");
-    const meta = node("div", null, "muted");
-    if (subject?.stale && subject.fetchedAt) meta.append(node("small", `刷新失败 · 缓存 ${format(subject.fetchedAt)}`));
-    meta.append(link("来源时间线", `https://radarultra.com/zh-hans/${id}`));
-    header.append(providerHeading(id, name), meta);
+    header.append(providerHeading(id, name));
+    if (subject?.stale && subject.fetchedAt) {
+      const meta = node("div", null, "muted");
+      meta.append(node("small", `刷新失败 · 缓存 ${format(subject.fetchedAt)}`));
+      header.append(meta);
+    }
     const body = node("div", null, "radar-provider-body");
     const resets = node("div", null, "radar-resets");
     body.append(radarQuota(quotas, id, now), resets);
@@ -887,6 +918,15 @@ async function start() {
   hidden = await readHidden();
   mailSettings = await readMailSettings();
   renderVisibility();
+
+  if (displayToggle && displayPanel) {
+    displayToggle.addEventListener("click", () => setDisplayOpen(displayPanel.hidden));
+    displayPanel.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      setDisplayOpen(false);
+      displayToggle.focus({ preventScroll: true });
+    });
+  }
 
   if (mailToggle && mailPanel && mailForm) {
     mailToggle.addEventListener("click", () => setMailOpen(mailPanel.hidden));

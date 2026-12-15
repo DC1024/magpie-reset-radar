@@ -16,11 +16,19 @@
         <p class="muted">账号剩余额度与公开重置记录 · 北京时间</p>
       </div>
       <div class="header-actions">
-        <button id="mail" type="button" aria-expanded="false" aria-controls="mail-panel">邮件设置</button>
-        <button id="refresh" type="button">刷新页面数据</button>
+        <button id="display" class="pill" type="button" aria-expanded="false" aria-controls="display-panel">显示设置</button>
+        <button id="mail" class="pill" type="button" aria-expanded="false" aria-controls="mail-panel">邮件设置</button>
+        <button id="refresh" class="pill" type="button">刷新页面数据</button>
       </div>
     </header>
-    <section id="mail-panel" class="mail-panel" hidden aria-label="邮件通知设置">
+    <section id="display-panel" class="panel" hidden aria-label="供应商显示设置">
+      <div class="mail-head">
+        <h2>显示设置</h2>
+        <p class="detail">隐藏的供应商不再绘制卡片，额度与重置仍在后台刷新。</p>
+      </div>
+      <div id="visibility"></div>
+    </section>
+    <section id="mail-panel" class="panel" hidden aria-label="邮件通知设置">
       <form id="mail-form" novalidate>
         <div class="mail-head">
           <h2>邮件通知</h2>
@@ -81,13 +89,12 @@
     </section>
     <p id="status" class="status muted" role="status">正在读取数据…</p>
     <p id="notify" class="status muted" hidden></p>
-    <div id="visibility"></div>
     <div id="providers"></div>
     <footer>
       <span>来源</span>
-      <a class="footer-link" href="https://radarultra.com/zh-hans">Radar Ultra</a>
-      <a class="footer-link" href="https://data.radarultra.com/open/codex-resets/feed/zh-hans.atom">Codex Atom 订阅</a>
-      <a class="footer-link" href="https://github.com/DC1024/magpie-reset-radar">GitHub 仓库</a>
+      <a class="pill" href="https://radarultra.com/zh-hans">Radar Ultra</a>
+      <a class="pill" href="https://data.radarultra.com/open/codex-resets/feed/zh-hans.atom">Codex Atom 订阅</a>
+      <a class="pill" href="https://github.com/DC1024/magpie-reset-radar">GitHub 仓库</a>
     </footer>
   </main>
 </body>

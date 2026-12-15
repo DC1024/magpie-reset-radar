@@ -60,21 +60,40 @@ button {
 button:hover:not(:disabled) { background: var(--inset); }
 button:active:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .65; cursor: progress; }
+/* Header actions and the footer's source links share one pill — same box, same
+   blue label — so every control on the page reads as one family. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+}
+.pill:hover { background: var(--inset); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .status { margin: 16px 0 12px; font-size: 12px; }
 .visibility { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .visibility-title { color: var(--muted); font-size: 12px; font-weight: 650; }
 .visibility-item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .visibility-item input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 #visibility:not(:empty) { margin-bottom: 14px; }
+#display-panel #visibility { margin: 0; }
 .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.mail-panel {
+/* One card style for every settings panel (显示设置, 邮件设置). */
+.panel {
   margin: 14px 0 2px;
   padding: clamp(14px, 2.2vw, 20px) clamp(14px, 2.2vw, 22px);
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
 }
-.mail-panel[hidden] { display: none; }
+.panel[hidden] { display: none; }
 .mail-head { display: grid; gap: 3px; margin-bottom: 16px; }
 .mail-head h2 { font-size: 17px; }
 .mail-head .detail { margin: 0; font-size: 12px; }
@@ -180,19 +199,8 @@ button:disabled { opacity: .65; cursor: progress; }
 }
 .history li[data-effect="hard_reset"]::before { background: var(--meter); }
 .history li[data-effect="banked_reset"]::before { background: var(--accent); }
-/* Sources and the repo sit on one line as pills, matching the header buttons
-   instead of reading as a paragraph of links. */
+/* Sources and the repo sit on one line as pills (see .pill). */
 footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 12px; }
-.footer-link {
-  padding: 4px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--card);
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-.footer-link:hover { background: var(--inset); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 
 .usage-panel main { max-width: none; padding: 0 0 2px; }
 .usage-panel .status { margin: 0 0 10px; }
