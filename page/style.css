@@ -180,7 +180,19 @@ button:disabled { opacity: .65; cursor: progress; }
 }
 .history li[data-effect="hard_reset"]::before { background: var(--meter); }
 .history li[data-effect="banked_reset"]::before { background: var(--accent); }
-footer { margin-top: 14px; font-size: 12px; }
+/* Sources and the repo sit on one line as pills, matching the header buttons
+   instead of reading as a paragraph of links. */
+footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 12px; }
+.footer-link {
+  padding: 4px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.footer-link:hover { background: var(--inset); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 
 .usage-panel main { max-width: none; padding: 0 0 2px; }
 .usage-panel .status { margin: 0 0 10px; }
